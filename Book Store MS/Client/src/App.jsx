@@ -1,51 +1,134 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ConfigProvider, Spin } from "antd";
+import { useEffect, useState } from "react";
+import { api } from "./api/client";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import Books from "./components/Books";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
 import AddStudent from "./components/AddStudent";
-import { useEffect, useState } from "react";
 import Logout from "./components/Logout";
-import axios from "axios";
 import AddBook from "./components/AddBook";
 import EditBook from "./components/EditBook";
 import DeleteBook from "./components/DeleteBook";
-function App() {
-  const [ role, setRole ] = useState('')
 
-  axios.defaults.withCredentials = true;
+const ProtectedAdminRoute = ({ role, authLoading, children }) => {
+  if (authLoading) {
+    return (
+      <div className="auth-loader">
+        <Spin size="large" />
+      </div>
+    );
+  }
+  if (role !== "admin") {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
+function App() {
+  const [role, setRole] = useState("");
+  const [username, setUsername] = useState("");
+  const [authLoading, setAuthLoading] = useState(true);
+
   useEffect(() => {
-    // axios.get('http://localhost:3001/auth/verify')
-    axios.get('http://localhost:3001/auth/verify')
-    .then(res => {
-      if(res.data.login){
-        setRole(res.data.role)
-      }else{
-        setRole('')
-      }
-      console.log(res);
-    }).catch( err => console.log(err))
-  }, [])
+    let active = true;
+    api
+      .get("/auth/verify")
+      .then((res) => {
+        if (!active) return;
+        if (res.data.login) {
+          setRole(res.data.role);
+          setUsername(res.data.username || "");
+        } else {
+          setRole("");
+          setUsername("");
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setRole("");
+        setUsername("");
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <BrowserRouter>
-      <Navbar role={role} />
-      <Routes>
-        <Route path="/" element={<Home />}></Route>
-        <Route path="/books" element={<Books role={role}/>}></Route>
-        <Route path="/login" element={<Login setRoleVar={setRole} />}></Route>
-        <Route path="/dashboard" element={<Dashboard />}></Route>
-        <Route path="/addstudent" element={<AddStudent />}></Route>
-        <Route path="/logout" element={<Logout setRole={setRole} />}></Route>
-        <Route path="/addbook" element={<AddBook />}></Route>
-        <Route path="/book/:id" element={<EditBook />}></Route>
-        <Route path="/delete/:id" element={<DeleteBook />}></Route>
-      </Routes>
-    </BrowserRouter>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: "#5b21b6",
+          borderRadius: 10,
+          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        },
+      }}
+    >
+      <BrowserRouter>
+        <Navbar role={role} username={username} />
+        <Routes>
+          <Route path="/" element={<Home role={role} />} />
+          <Route path="/books" element={<Books role={role} />} />
+          <Route
+            path="/login"
+            element={<Login setRoleVar={setRole} setUsernameVar={setUsername} />}
+          />
+          <Route
+            path="/logout"
+            element={<Logout setRole={setRole} setUsername={setUsername} />}
+          />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedAdminRoute role={role} authLoading={authLoading}>
+                <Dashboard />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/addstudent"
+            element={
+              <ProtectedAdminRoute role={role} authLoading={authLoading}>
+                <AddStudent />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/addbook"
+            element={
+              <ProtectedAdminRoute role={role} authLoading={authLoading}>
+                <AddBook />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/book/:id"
+            element={
+              <ProtectedAdminRoute role={role} authLoading={authLoading}>
+                <EditBook />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/delete/:id"
+            element={
+              <ProtectedAdminRoute role={role} authLoading={authLoading}>
+                <DeleteBook />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ConfigProvider>
   );
 }
 
 export default App;
-
-
