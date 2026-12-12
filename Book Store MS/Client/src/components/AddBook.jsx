@@ -1,51 +1,58 @@
-import React, { useState } from 'react'
-import axios from 'axios'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { message } from 'antd';
+import { api, getErrorMessage } from '../api/client';
+import BookForm from './BookForm';
 
 const AddBook = () => {
-    const [ name, setName ] = useState('')
-    const [ author, setAuthor] = useState('')
-    const [ imageUrl, setImageUrl ] = useState('')
-    const navigate = useNavigate()
+  const [values, setValues] = useState({
+    name: '',
+    author: '',
+    imageUrl: '',
+    genre: 'General',
+    description: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-    const handleSubmit = (e) => {
-        e.preventDefault()
-        axios.post('http://localhost:3001/book/add', {name, author, imageUrl})
-        .then(res =>{
-            if(res.data.added){
-                navigate('/books')
-            } else{
-                console.log(res);
-            }
-        })
-        .catch( err => console.log(err))
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!values.name.trim() || !values.author.trim() || !values.imageUrl.trim()) {
+      setError('Book name, author, and image URL are required.');
+      return;
     }
 
+    setSubmitting(true);
+    try {
+      const res = await api.post('/book/add', values);
+      if (res.data.added) {
+        message.success('Book added to catalog!');
+        navigate('/books');
+      } else {
+        setError(res.data.message || 'Could not add book.');
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to add book.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className='student-form-container'>
-        <form className="student-form" onSubmit={handleSubmit}>
-            <h2>Add Book</h2>
-            <div className="form-group">
-                <label htmlFor="book">Book Name:</label>
-                <input type="text" id='book' name='book'
-                onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="form-group">
-                <label htmlFor="author">Author Name:</label>
-                <input type="text" id='author' name='author'
-                onChange={ (e) => setAuthor(e.target.value)} />
-            </div>
-            <div className="form-group">
-                <label htmlFor="image">Image URL:</label>
-                <input type="text" id='image' name='image'
-                onChange={ (e) => setImageUrl(e.target.value)} />
-            </div>
-            
-            <button type='submit'>Add</button>
+    <BookForm
+      title="Add New Book"
+      subtitle="Publish a new book to the store catalog."
+      submitLabel="Add Book"
+      values={values}
+      onChange={setValues}
+      onSubmit={handleSubmit}
+      submitting={submitting}
+      error={error}
+    />
+  );
+};
 
-        </form>
-    </div>
-  )
-}
-
-export default AddBook
+export default AddBook;
