@@ -1,367 +1,268 @@
-// import {
-//   Badge,
-//   Button,
-//   Card,
-//   Image,
-//   List,
-//   message,
-//   Rate,
-//   Spin,
-//   Typography,
-//   Select,
-//   Pagination
-// } from "antd";
-
-
-
-// import axios from 'axios'
-// import React, { useEffect, useState } from 'react'
-// import BookCard from './BookCard'
-// import '../CSS/Book.css'
-
-// const Books = ({role}) => {
-
-
-//   const [books, setBooks] = useState([])
-//   useEffect(() => {
-//     axios.get('http://localhost:3001/book/books')
-//     .then(res => {
-//       setBooks(res.data)
-//       console.log(res.data)
-//     }).catch( err => console.log(err))
-//   }, [])
-
-
-
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const handlePageChange = (page) => {
-//     setCurrentPage(page);
-//   };
-
-//   return (
-//     <div className='book-list'>
-//       {
-//         // books.map(book => {
-//         //  return <BookCard key={book.id} book={book} ></BookCard>
-//         // })     // // OR if we write paranthesis after '=>' then we dont need to write return
-//         books.map(book => (
-//           <BookCard key={book.id} book={book} role={role}></BookCard>
-//         ))
-
-
-//       }
-
-      
-//       <Pagination
-//         current={currentPage}
-//         total={items.length}
-//         pageSize={pageSize}
-//         onChange={handlePageChange}
-//       />
-      
-
-
-
-//     </div>
-//   )
-// }
-
-// export default Books
-
-
-
-
-
-
-
-
-
-// import {
-//   Badge,
-//   Button,
-//   Card,
-//   Image,
-//   List,
-//   message,
-//   Rate,
-//   Spin,
-//   Typography,
-//   Select,
-//   Pagination,
-//   Row,
-//   Col
-// } from "antd";
-
-// import axios from 'axios'
-// import React, { useEffect, useState } from 'react'
-// import BookCard from './BookCard'
-// import '../CSS/Book.css'
-
-// const { Option } = Select;
-
-// const Books = ({ role }) => {
-//   const [books, setBooks] = useState([])
-//   const [filteredBooks, setFilteredBooks] = useState([]); // For filtered data
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const [pageSize] = useState(6); // Display 6 books per page
-//   const [sortOrder, setSortOrder] = useState('asc'); // Sorting order
-//   const [selectedFilter, setSelectedFilter] = useState('all'); // Current filter
-
-//   useEffect(() => {
-//     axios.get('http://localhost:3001/book/books')
-//       .then(res => {
-//         setBooks(res.data);
-//         setFilteredBooks(res.data);
-//       }).catch(err => console.log(err))
-//   }, [])
-
-//   // Handle pagination
-//   const handlePageChange = (page) => {
-//     setCurrentPage(page);
-//   };
-
-//   // Handle sorting
-//   const handleSortChange = (value) => {
-//     setSortOrder(value);
-//     let sortedBooks = [...filteredBooks];
-//     sortedBooks.sort((a, b) => {
-//       if (value === 'asc') {
-//         return a.title.localeCompare(b.title);
-//       } else {
-//         return b.title.localeCompare(a.title);
-//       }
-//     });
-//     setFilteredBooks(sortedBooks);
-//   };
-
-//   // Handle filtering (e.g., by genre, author, etc.)
-//   const handleFilterChange = (value) => {
-//     setSelectedFilter(value);
-//     if (value === 'all') {
-//       setFilteredBooks(books); // Show all books
-//     } else {
-//       const filtered = books.filter(book => book.genre === value); // Assuming books have a 'genre' property
-//       setFilteredBooks(filtered);
-//     }
-//     setCurrentPage(1); // Reset to the first page
-//   };
-
-//   // Calculate current books to display on current page
-//   const startIndex = (currentPage - 1) * pageSize;
-//   const endIndex = startIndex + pageSize;
-//   const paginatedBooks = filteredBooks.slice(startIndex, endIndex);
-
-//   return (
-//     <div className="book-list">
-//       <Row justify="space-between" align="middle" style={{ marginBottom: '16px' }}>
-//         {/* Filter Dropdown */}
-//         <Col>
-//           <Select
-//             defaultValue="all"
-//             style={{ width: 200 }}
-//             onChange={handleFilterChange}
-//           >
-//             <Option value="all">All Genres</Option>
-//             <Option value="fiction">Fiction</Option>
-//             <Option value="non-fiction">Non-Fiction</Option>
-//             {/* Add more filter options as needed */}
-//           </Select>
-//         </Col>
-
-//         {/* Sorting Dropdown */}
-//         <Col>
-//           <Select
-//             defaultValue="asc"
-//             style={{ width: 200 }}
-//             onChange={handleSortChange}
-//           >
-//             <Option value="asc">Sort: A-Z</Option>
-//             <Option value="desc">Sort: Z-A</Option>
-//           </Select>
-//         </Col>
-//       </Row>
-
-//       {/* Book Cards */}
-//       <Row gutter={[16, 16]}>
-//         {paginatedBooks.map(book => (
-//           <Col key={book.id} xs={24} sm={12} md={8}>
-//             <BookCard book={book} role={role} />
-//           </Col>
-//         ))}
-//       </Row>
-
-//       {/* Pagination */}
-//       <Row justify="center" style={{ marginTop: '16px' }}>
-//         <Pagination
-//           current={currentPage}
-//           total={filteredBooks.length}
-//           pageSize={pageSize}
-//           onChange={handlePageChange}
-//         />
-//       </Row>
-//     </div>
-//   )
-// }
-
-// export default Books;
-
-
-
-
-
-
-
-
-
-
-
-import {
-  Badge,
-  Button,
-  Card,
-  Image,
-  List,
-  message,
-  Rate,
-  Spin,
-  Typography,
-  Select,
-  Pagination,
-  Row,
-  Col
-} from "antd";
-
-import axios from 'axios';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Alert, Button, Empty, Input, Modal, Pagination, Select, Spin, Tag, message } from 'antd';
+import { api, getErrorMessage } from '../api/client';
 import BookCard from './BookCard';
+import BookCover from './BookCover';
 import '../CSS/Book.css';
 
-const { Option } = Select;
+const PAGE_SIZE = 8;
 
 const Books = ({ role }) => {
   const [books, setBooks] = useState([]);
-  const [filteredBooks, setFilteredBooks] = useState([]); // For filtered data
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('all');
+  const [sortOrder, setSortOrder] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(6); // Display 6 books per page
-  const [sortOrder, setSortOrder] = useState('asc'); // Sorting order
-  const [selectedFilter, setSelectedFilter] = useState('all'); // Current filter
+  const [deletingId, setDeletingId] = useState(null);
+  const [activeBook, setActiveBook] = useState(null);
+
+  const fetchBooks = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.get('/book/books');
+      setBooks(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to load books from server.'));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    axios.get('http://localhost:3001/book/books')
-      .then(res => {
-        setBooks(res.data);
-        setFilteredBooks(res.data);
-      }).catch(err => console.log(err));
+    fetchBooks();
   }, []);
 
-  // Handle pagination
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-  };
+  const genreOptions = useMemo(() => {
+    const genres = new Set(books.map((b) => b.genre || 'General'));
+    return ['all', ...Array.from(genres).sort((a, b) => a.localeCompare(b))];
+  }, [books]);
 
-  // Handle sorting
-  const handleSortChange = (value) => {
-    setSortOrder(value);
-    let sortedBooks = [...filteredBooks]; // Sort the filteredBooks array
-    sortedBooks.sort((a, b) => {
-      if (value === 'asc') {
-        return a.title.localeCompare(b.title);
-      } else {
-        return b.title.localeCompare(a.title);
-      }
+  const filteredBooks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = books.filter((book) => {
+      const bookGenre = book.genre || 'General';
+      const matchesGenre = selectedGenre === 'all' || bookGenre === selectedGenre;
+      const matchesQuery =
+        !q ||
+        (book.name || '').toLowerCase().includes(q) ||
+        (book.author || '').toLowerCase().includes(q) ||
+        bookGenre.toLowerCase().includes(q);
+      return matchesGenre && matchesQuery;
     });
-    setFilteredBooks(sortedBooks); // Update the filteredBooks state
-  };
 
-  // Handle filtering (e.g., by genre, author, etc.)
-  const handleFilterChange = (value) => {
-    setSelectedFilter(value);
-    if (value === 'all') {
-      setFilteredBooks(books); // Show all books
-    } else {
-      const filtered = books.filter(book => book.genre === value); // Assuming books have a 'genre' property
-      setFilteredBooks(filtered);
+    if (sortOrder === 'asc') {
+      return [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     }
-    setCurrentPage(1); // Reset to the first page
+    if (sortOrder === 'desc') {
+      return [...list].sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+    }
+    if (sortOrder === 'author') {
+      return [...list].sort((a, b) => (a.author || '').localeCompare(b.author || ''));
+    }
+    return list; // newest (already sorted by server)
+  }, [books, searchQuery, selectedGenre, sortOrder]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedGenre, sortOrder]);
+
+  const paginatedBooks = useMemo(() => {
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+    return filteredBooks.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [filteredBooks, currentPage]);
+
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    try {
+      const res = await api.delete(`/book/book/${id}`);
+      if (res.data.deleted) {
+        setBooks((prev) => prev.filter((b) => b._id !== id));
+        if (activeBook?._id === id) setActiveBook(null);
+        message.success('Book deleted successfully.');
+      } else {
+        message.error(res.data.message || 'Could not delete book.');
+      }
+    } catch (err) {
+      message.error(getErrorMessage(err, 'Failed to delete book.'));
+    } finally {
+      setDeletingId(null);
+    }
   };
 
-  // Calculate current books to display on current page
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedBooks = filteredBooks.slice(startIndex, endIndex);
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedGenre('all');
+    setSortOrder('newest');
+  };
 
   return (
-    <div className="book-list">
-      <Row justify="space-between" align="middle" style={{ marginBottom: '16px' }}>
-        {/* Filter Dropdown */}
-        <Col>
+    <div className="page-container">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Book Catalog</h1>
+          <p className="page-subtitle">
+            Showing {filteredBooks.length} of {books.length} {books.length === 1 ? 'book' : 'books'}
+          </p>
+        </div>
+        {role === 'admin' && (
+          <Link to="/addbook">
+            <Button type="primary" size="large">
+              + Add New Book
+            </Button>
+          </Link>
+        )}
+      </div>
+
+      <div className="books-toolbar">
+        <div className="books-toolbar-filters">
+          <Input.Search
+            allowClear
+            placeholder="Search by title, author, or genre..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="books-search-input"
+          />
+
           <Select
-            defaultValue="all"
-            style={{ width: 200 }}
-            onChange={handleFilterChange}
-          >
-            <Option value="all">All Genres</Option>
-            <Option value="fiction">Fiction</Option>
-            <Option value="non-fiction">Non-Fiction</Option>
-            {/* Add more filter options as needed */}
-          </Select>
-        </Col>
+            value={selectedGenre}
+            onChange={setSelectedGenre}
+            style={{ width: 170 }}
+            options={genreOptions.map((g) => ({
+              value: g,
+              label: g === 'all' ? 'All Genres' : g,
+            }))}
+          />
 
-        {/* Sorting Dropdown */}
-        <Col>
           <Select
-            defaultValue="asc"
-            style={{ width: 200 }}
-            onChange={handleSortChange}
-          >
-            <Option value="asc">Sort: A-Z</Option>
-            <Option value="desc">Sort: Z-A</Option>
-          </Select>
-        </Col>
-      </Row>
+            value={sortOrder}
+            onChange={setSortOrder}
+            style={{ width: 185 }}
+            options={[
+              { value: 'newest', label: 'Sort: Newest First' },
+              { value: 'asc', label: 'Sort: Title (A–Z)' },
+              { value: 'desc', label: 'Sort: Title (Z–A)' },
+              { value: 'author', label: 'Sort: Author (A–Z)' },
+            ]}
+          />
+        </div>
 
-      {/* Book Cards */}
-      <Row gutter={[16, 16]}>
-        {paginatedBooks.map(book => (
-          <Col key={book.id} xs={24} sm={12} md={8}>
-            <BookCard book={book} role={role} />
-          </Col>
-        ))}
-      </Row>
+        {(searchQuery || selectedGenre !== 'all' || sortOrder !== 'newest') && (
+          <Button onClick={resetFilters}>Reset Filters</Button>
+        )}
+      </div>
 
-      {/* Pagination */}
-      <Row justify="center" style={{ marginTop: '16px' }}>
-        <Pagination
-          current={currentPage}
-          total={filteredBooks.length}
-          pageSize={pageSize}
-          onChange={handlePageChange}
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          action={
+            <Button size="small" onClick={fetchBooks}>
+              Retry
+            </Button>
+          }
+          style={{ marginBottom: 24 }}
         />
-      </Row>
+      )}
+
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '72px 0' }}>
+          <Spin size="large" />
+        </div>
+      ) : paginatedBooks.length === 0 ? (
+        <Empty
+          description={
+            books.length === 0
+              ? 'No books in the catalog yet.'
+              : 'No books match your current search or filter.'
+          }
+          style={{ padding: '64px 0' }}
+        >
+          {books.length > 0 ? (
+            <Button onClick={resetFilters}>Clear Filters</Button>
+          ) : role === 'admin' ? (
+            <Link to="/addbook">
+              <Button type="primary">Add First Book</Button>
+            </Link>
+          ) : null}
+        </Empty>
+      ) : (
+        <>
+          <div className="books-grid">
+            {paginatedBooks.map((book) => (
+              <BookCard
+                key={book._id}
+                book={book}
+                role={role}
+                onDelete={handleDelete}
+                onSelect={setActiveBook}
+                deletingId={deletingId}
+              />
+            ))}
+          </div>
+
+          {filteredBooks.length > PAGE_SIZE && (
+            <div className="books-pagination">
+              <Pagination
+                current={currentPage}
+                total={filteredBooks.length}
+                pageSize={PAGE_SIZE}
+                onChange={setCurrentPage}
+                showSizeChanger={false}
+              />
+            </div>
+          )}
+        </>
+      )}
+
+      <Modal
+        open={Boolean(activeBook)}
+        onCancel={() => setActiveBook(null)}
+        footer={
+          role === 'admin' && activeBook
+            ? [
+                <Button key="close" onClick={() => setActiveBook(null)}>
+                  Close
+                </Button>,
+                <Link key="edit" to={`/book/${activeBook._id}`}>
+                  <Button type="primary">Edit Book</Button>
+                </Link>,
+              ]
+            : [
+                <Button key="close" type="primary" onClick={() => setActiveBook(null)}>
+                  Close
+                </Button>,
+              ]
+        }
+        title={activeBook?.name}
+      >
+        {activeBook && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ borderRadius: 12, overflow: 'hidden', maxHeight: 280 }}>
+              <BookCover
+                imageUrl={activeBook.imageUrl}
+                name={activeBook.name}
+                genre={activeBook.genre || 'General'}
+              />
+            </div>
+            <div>
+              <Tag color="purple">{activeBook.genre || 'General'}</Tag>
+              <p style={{ marginTop: 10, fontWeight: 600, color: '#334155' }}>
+                Author: {activeBook.author}
+              </p>
+              <p style={{ marginTop: 8, color: '#475569', lineHeight: 1.6 }}>
+                {activeBook.description || 'No description provided for this book.'}
+              </p>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };
 
 export default Books;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

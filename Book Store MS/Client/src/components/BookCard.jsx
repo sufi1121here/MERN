@@ -1,24 +1,42 @@
-import React from 'react'
 import { Link } from 'react-router-dom';
+import { Button, Popconfirm } from 'antd';
+import BookCover from './BookCover';
 
-const BookCard = ({book, role}) => {
-    const {name, author, imageUrl} = book;
-    
+const BookCard = ({ book, role, onDelete, onSelect, deletingId }) => {
+  const { _id, name, author, imageUrl, genre, description } = book;
+
   return (
-    <div className='book-card'>
-        <img src={imageUrl} alt="name" className='book-image'/>
+    <article className="book-card">
+      <div onClick={() => onSelect?.(book)}>
+        <BookCover imageUrl={imageUrl} name={name} genre={genre || 'General'} />
         <div className="book-details">
-            <h3>{name}</h3>
-            <p>{author}</p>
+          <h3 className="book-title">{name}</h3>
+          <p className="book-author">by {author}</p>
+          {description && <p className="book-desc-preview">{description}</p>}
         </div>
-        {role === "admin" &&
-            <div className="book-actions">
-            <button><Link to={`/book/${book._id}`} className='btn-link'>edit</Link></button>
-            <button><Link to={`/delete/${book._id}`} className='btn-link'>delete</Link></button>
-        </div>
-        }
-    </div>
-  )
-}
+      </div>
 
-export default BookCard
+      {role === 'admin' && (
+        <div className="book-actions">
+          <Link to={`/book/${_id}`} style={{ display: 'block' }}>
+            <Button block>Edit</Button>
+          </Link>
+          <Popconfirm
+            title="Delete this book?"
+            description={`Remove "${name}" from the catalog?`}
+            onConfirm={() => onDelete?.(_id)}
+            okText="Delete"
+            okButtonProps={{ danger: true }}
+            cancelText="Cancel"
+          >
+            <Button danger block loading={deletingId === _id}>
+              Delete
+            </Button>
+          </Popconfirm>
+        </div>
+      )}
+    </article>
+  );
+};
+
+export default BookCard;
