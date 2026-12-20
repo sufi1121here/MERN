@@ -1,63 +1,96 @@
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Spin, message } from 'antd';
+import { api, getErrorMessage } from '../api/client';
+import BookForm from './BookForm';
 
 const EditBook = () => {
-    const [ name, setName ] = useState('')
-    const [ author, setAuthor] = useState('')
-    const [ imageUrl, setImageUrl ] = useState('')
-    const navigate = useNavigate()
-    const {id} = useParams()
+  const [values, setValues] = useState({
+    name: '',
+    author: '',
+    imageUrl: '',
+    genre: 'General',
+    description: '',
+  });
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const { id } = useParams();
 
-    useEffect(() => {
-        axios.get('http://localhost:3001/book/book/'+id)
-        .then(res =>{
-            setName(res.data.name)
-            setAuthor(res.data.author)
-            setImageUrl(res.data.imageUrl)
-            
-        })
-        .catch( err => console.log(err))
-    }, [])
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    api
+      .get(`/book/book/${id}`)
+      .then((res) => {
+        if (!active) return;
+        setValues({
+          name: res.data.name || '',
+          author: res.data.author || '',
+          imageUrl: res.data.imageUrl || '',
+          genre: res.data.genre || 'General',
+          description: res.data.description || '',
+        });
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(getErrorMessage(err, 'Failed to load book details.'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    const handleSubmit = (e) => {
-        e.preventDefault()
-        axios.put('http://localhost:3001/book/book/'+id, {name, author, imageUrl})
-        .then(res =>{
-            if(res.data.updated){
-                navigate('/books')
-            } else{
-                console.log(res);
-            }
-        })
-        .catch( err => console.log(err))
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!values.name.trim() || !values.author.trim() || !values.imageUrl.trim()) {
+      setError('Book name, author, and image URL are required.');
+      return;
     }
 
+    setSubmitting(true);
+    try {
+      const res = await api.put(`/book/book/${id}`, values);
+      if (res.data.updated) {
+        message.success('Book updated successfully!');
+        navigate('/books');
+      } else {
+        setError(res.data.message || 'Could not update book.');
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to update book.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="auth-loader">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
   return (
-    <div className='student-form-container'>
-        <form className="student-form" onSubmit={handleSubmit}>
-            <h2>Edit Book</h2>
-            <div className="form-group">
-                <label htmlFor="book">Book Name:</label>
-                <input type="text" id='book' name='book' value={name}
-                onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="form-group">
-                <label htmlFor="author">Author Name:</label>
-                <input type="text" id='author' name='author' value={author}
-                onChange={ (e) => setAuthor(e.target.value)} />
-            </div>
-            <div className="form-group">
-                <label htmlFor="image">Image URL:</label>
-                <input type="text" id='image' name='image' value={imageUrl}
-                onChange={ (e) => setImageUrl(e.target.value)} />
-            </div>
-            
-            <button type='submit'>Update</button>
+    <BookForm
+      title="Edit Book"
+      subtitle="Update book details and cover information."
+      submitLabel="Save Changes"
+      values={values}
+      onChange={setValues}
+      onSubmit={handleSubmit}
+      submitting={submitting}
+      error={error}
+    />
+  );
+};
 
-        </form>
-    </div>
-  )
-}
-
-export default EditBook
+export default EditBook;
